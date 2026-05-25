@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>OBNOXIOUS CHOPPA SAMPLER 9000</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle,#330000,#050505 55%),
+    repeating-linear-gradient(45deg,#111 0 10px,#191900 10px 20px);
+  color:#00ff66;
+  font-family:Impact,Arial,sans-serif;
+  min-height:100vh;
+  overflow:hidden;
+  animation:shake .12s infinite;
+}
+@keyframes shake{
+  0%{transform:translate(0,0)}
+  25%{transform:translate(1px,-1px)}
+  50%{transform:translate(-1px,1px)}
+  75%{transform:translate(2px,0)}
+}
+.board{
+  width:920px;
+  max-width:96vw;
+  margin:25px auto;
+  padding:22px;
+  background:#090909;
+  border:6px solid red;
+  box-shadow:0 0 40px red, inset 0 0 40px #600;
+  text-align:center;
+}
+h1{
+  color:#ff2222;
+  font-size:44px;
+  text-shadow:0 0 10px red,0 0 25px yellow;
+  animation:blink .35s infinite alternate;
+}
+@keyframes blink{from{opacity:1}to{opacity:.55}}
+.warning{
+  background:yellow;
+  color:black;
+  padding:8px;
+  font-size:22px;
+  animation:scroll 7s linear infinite;
+  white-space:nowrap;
+}
+@keyframes scroll{
+  from{transform:translateX(70%)}
+  to{transform:translateX(-70%)}
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  margin-top:20px;
+}
+button{
+  min-height:74px;
+  background:linear-gradient(#330000,#111);
+  color:#00ff66;
+  border:3px solid #00ff66;
+  font-size:17px;
+  cursor:pointer;
+  box-shadow:0 0 12px #00ff66;
+  text-shadow:0 0 6px #00ff66;
+}
+button:hover{
+  background:#00ff66;
+  color:#000;
+  transform:scale(1.08) rotate(-1deg);
+}
+.big{
+  grid-column:span 2;
+  background:linear-gradient(#ff0000,#330000);
+  color:white;
+  border-color:yellow;
+  font-size:26px;
+}
+.status{
+  margin-top:18px;
+  color:red;
+  font-size:24px;
+}
+.flash{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:white;
+  opacity:0;
+}
+</style>
+</head>
+<body>
+
+<div class="flash" id="flash"></div>
+
+<div class="board">
+  <h1>🚁 OBNOXIOUS CHOPPA SAMPLER 9000 🚁</h1>
+  <div class="warning">⚠️ MAXIMUM ACTION MODE — DO NOT OPERATE NEAR REASONABLE PEOPLE ⚠️</div>
+
+  <div class="grid">
+    <button class="big" onclick="combo()">🚨 CHAOS COMBO</button>
+    <button class="big" onclick="say('GET TO DA CHOPPA!')">GET TO DA CHOPPA!</button>
+
+    <button onclick="say('GO GO GO! NOWWW!')">GO GO GO!</button>
+    <button onclick="say('LOAD DA LOOP!')">LOAD DA LOOP!</button>
+    <button onclick="say('CHOP IT UP!')">CHOP IT UP!</button>
+    <button onclick="say('CHOP CHOP CHOP!')">CHOP CHOP!</button>
+
+    <button onclick="say('REMIX IS FUN!')">REMIX IS FUN!</button>
+    <button onclick="say('I AM DA TERMINAYDUH!')">TERMINAYDUH</button>
+    <button onclick="say('IT IS NOT A TOOMAH!')">TOOMAH</button>
+    <button onclick="say('I KILLED THE PRED UH DAH!')">PRED-UH-DAH</button>
+
+    <button onclick="heli()">🚁 HELICOPTER</button>
+    <button onclick="gun()">💥 GUNFIRE</button>
+    <button onclick="explosion()">💣 EXPLOSION</button>
+    <button onclick="siren()">🚨 SIREN</button>
+
+    <button onclick="laser()">🔫 LASER</button>
+    <button onclick="alarm()">⚠️ ALARM</button>
+    <button onclick="bassDrop()">🔊 BASS DROP</button>
+    <button onclick="recordScratch()">💿 SCRATCH</button>
+
+    <button onclick="airhorn()">📣 AIRHORN</button>
+    <button onclick="robot()">🤖 ROBOT</button>
+    <button onclick="metalHit()">🔧 METAL HIT</button>
+    <button onclick="panic()">😱 PANIC BUTTON</button>
+  </div>
+
+  <div class="status" id="status">MODE: LOUD / RUDE / UNNECESSARY</div>
+</div>
+
+<script>
+let ctx;
+
+function audio(){
+  if(!ctx) ctx = new AudioContext();
+}
+
+function flash(){
+  const f=document.getElementById("flash");
+  f.style.opacity=.75;
+  setTimeout(()=>f.style.opacity=0,60);
+}
+
+function status(t){
+  document.getElementById("status").textContent=t;
+}
+
+function say(text){
+  flash();
+  status("VOCAL: " + text);
+  const u=new SpeechSynthesisUtterance(text);
+  u.rate=.78;
+  u.pitch=.45;
+  u.volume=1;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+  beep(80,.08,"square",.25);
+}
+
+function beep(freq,dur,type="square",vol=.25){
+  audio();
+  const o=ctx.createOscillator();
+  const g=ctx.createGain();
+  o.type=type;
+  o.frequency.value=freq;
+  g.gain.value=vol;
+  o.connect(g);
+  g.connect(ctx.destination);
+  o.start();
+  g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);
+  o.stop(ctx.currentTime+dur);
+}
+
+function noise(dur=.2,vol=.3){
+  audio();
+  const buffer=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++) data[i]=Math.random()*2-1;
+  const src=ctx.createBufferSource();
+  const g=ctx.createGain();
+  src.buffer=buffer;
+  g.gain.value=vol;
+  src.connect(g);
+  g.connect(ctx.destination);
+  src.start();
+  g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);
+}
+
+function heli(){
+  status("SFX: HELICOPTER ROTOR NONSENSE");
+  let i=0;
+  const t=setInterval(()=>{
+    beep(38,.07,"sawtooth",.45);
+    beep(76,.04,"square",.12);
+    if(++i>42) clearInterval(t);
+  },75);
+}
+
+function gun(){
+  status("SFX: EXTREMELY FAKE GUNFIRE");
+  for(let i=0;i<14;i++){
+    setTimeout(()=>{
+      flash();
+      noise(.045,.7);
+      beep(90+Math.random()*220,.04,"square",.25);
+    },i*55);
+  }
+}
+
+function explosion(){
+  status("SFX: GIANT DUMB EXPLOSION");
+  flash();
+  noise(.7,.9);
+  for(let f=120;f>25;f-=10){
+    setTimeout(()=>beep(f,.12,"sawtooth",.45),(120-f)*4);
+  }
+}
+
+function siren(){
+  status("SFX: ILLEGAL AMOUNT OF SIREN");
+  let i=0;
+  const t=setInterval(()=>{
+    beep(i%2?900:450,.18,"sine",.35);
+    flash();
+    if(++i>18) clearInterval(t);
+  },180);
+}
+
+function laser(){
+  status("SFX: LASER PEW PEW MELTDOWN");
+  for(let i=0;i<8;i++){
+    setTimeout(()=>{
+      beep(1200-i*110,.08,"sawtooth",.28);
+      beep(1600-i*130,.05,"square",.12);
+    },i*90);
+  }
+}
+
+function alarm(){
+  status("SFX: ANNOYING SECURITY ALARM");
+  let i=0;
+  const t=setInterval(()=>{
+    beep(700,.09,"square",.35);
+    setTimeout(()=>beep(520,.09,"square",.35),90);
+    if(++i>12) clearInterval(t);
+  },220);
+}
+
+function bassDrop(){
+  status("SFX: BASS DROP INTO THE FLOOR");
+  let f=220;
+  const t=setInterval(()=>{
+    beep(f,.08,"sawtooth",.45);
+    f-=11;
+    if(f<28) clearInterval(t);
+  },45);
+}
+
+function recordScratch(){
+  status("SFX: RECORD SCRATCH BUT WORSE");
+  for(let i=0;i<20;i++){
+    setTimeout(()=>beep(900-Math.sin(i)*500,.035,"sawtooth",.22),i*28);
+  }
+}
+
+function airhorn(){
+  status("SFX: AIRHORN OF DOOM");
+  for(let i=0;i<4;i++){
+    setTimeout(()=>{
+      beep(440,.18,"square",.45);
+      beep(660,.18,"sawtooth",.25);
+    },i*230);
+  }
+}
+
+function robot(){
+  status("SFX: ROBOT MALFUNCTION");
+  const words=["SYSTEM","ERROR","CHOPPA","OVERLOAD"];
+  words.forEach((w,i)=>setTimeout(()=>say(w),i*350));
+}
+
+function metalHit(){
+  status("SFX: METAL HIT");
+  flash();
+  noise(.16,.8);
+  beep(180,.1,"square",.5);
+  beep(70,.25,"sawtooth",.4);
+}
+
+function panic(){
+  status("PANIC BUTTON HAS BEEN PRESSED");
+  siren();
+  gun();
+  setTimeout(()=>explosion(),900);
+}
+
+function combo(){
+  status("🚨 CHAOS COMBO ACTIVATED 🚨");
+  say("GET TO DA CHOPPA!");
+  heli();
+  setTimeout(()=>gun(),700);
+  setTimeout(()=>airhorn(),1200);
+  setTimeout(()=>bassDrop(),1800);
+  setTimeout(()=>say("CHOP CHOP REMIX IS FUN!"),2300);
+  setTimeout(()=>explosion(),3100);
+}
+</script>
+</body>
+</html>
